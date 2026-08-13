@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+  *{box-sizing:border-box;}
+  body{margin:0;background:#e7e5df;}
+  @media print{body{background:#fff;} .doc-no-print{display:none !important;} .doc-page{box-shadow:none !important;margin:0 !important;width:100% !important;} @page{margin:1.4cm;size:A4;} .step-card{break-inside:avoid;}}
+</style>
+</helmet>
+<div style="font-family:'Segoe UI',Arial,sans-serif;color:#1a2744;padding:56px 24px;min-height:100vh">
+
+  <div class="doc-no-print" style="max-width:840px;margin:0 auto 16px;display:flex;justify-content:flex-end">
+    <div onClick="{{ doPrint }}" style="background:#1a3b72;color:#fff;font-size:12.5px;font-weight:600;padding:9px 18px;border-radius:7px;cursor:pointer">🖶 Imprimir / Salvar PDF</div>
+  </div>
+
+  <div class="doc-page" style="max-width:1360px;margin:0 auto;background:#fff;box-shadow:0 2px 20px rgba(0,0,0,.10);padding:72px 112px 92px;border-radius:3px">
+
+    <!-- cover -->
+    <div style="display:flex;align-items:center;gap:16px;border-bottom:3px solid #1a3b72;padding-bottom:20px;margin-bottom:10px">
+      <div>
+        <div style="font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#8a9bbf">Aurora</div>
+        <div style="font-size:25px;font-weight:700;color:#1a2744;line-height:1.15;margin-top:3px">Manual do Usuário</div>
+        <div style="font-size:13.5px;color:#5a6e9a;margin-top:3px">Gestão de Capacitação — passo a passo de operação</div>
+      </div>
+    </div>
+    <div style="font-size:11.5px;color:#aab4c8;margin-bottom:26px">Como o sistema funciona e como usar cada tela</div>
+
+    <!-- papéis -->
+    <h2 style="font-size:16px;font-weight:700;color:#1a3b72;border-bottom:1px solid #e4eaf2;padding-bottom:6px;margin:0 0 14px">Quem é você no sistema</h2>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:8px">
+      <sc-for list="{{ papeis }}" as="p" hint-placeholder-count="4">
+        <div style="border:1px solid #e4eaf2;border-radius:10px;padding:13px 16px">
+          <div style="font-size:13px;font-weight:700;color:#1a3b72">{{ p.nome }}</div>
+          <div style="font-size:12px;color:#33415c;line-height:1.55;margin-top:4px">{{ p.desc }}</div>
+        </div>
+      </sc-for>
+    </div>
+
+    <!-- fluxo -->
+    <h2 style="font-size:16px;font-weight:700;color:#1a3b72;border-bottom:1px solid #e4eaf2;padding-bottom:6px;margin:28px 0 14px">O caminho de uma solicitação</h2>
+    <div style="display:flex;align-items:stretch;margin-bottom:12px">
+      <sc-for list="{{ fluxo }}" as="s" hint-placeholder-count="4">
+        <div style="flex:1;text-align:center;padding:0 4px">
+          <div style="background:{{ s.bg }};color:#fff;border-radius:8px;padding:10px 6px"><div style="font-size:12.5px;font-weight:700">{{ s.t }}</div></div>
+          <div style="font-size:10.5px;color:#8a9bbf;margin-top:6px;line-height:1.4">{{ s.d }}</div>
+        </div>
+      </sc-for>
+    </div>
+    <div style="background:#eef3fb;border-left:4px solid #1a3b72;border-radius:0 6px 6px 0;padding:10px 14px;font-size:12px;line-height:1.6;color:#2d4278">Quando <strong>Gecon</strong> solicita, vai direto para o Selog. Quando <strong>Selog</strong> solicita, passa pelo Gecon e volta ao Selog. Em <strong>cada etapa</strong> o responsável <strong>assina</strong> (registra nome, papel e data/hora).</div>
+
+    <!-- telas passo a passo -->
+    <h2 style="font-size:16px;font-weight:700;color:#1a3b72;border-bottom:1px solid #e4eaf2;padding-bottom:6px;margin:28px 0 16px">Passo a passo — tela por tela</h2>
+
+    <sc-for list="{{ telas }}" as="t" hint-placeholder-count="6">
+      <div class="step-card" style="border:1px solid #e4eaf2;border-radius:12px;overflow:hidden;margin-bottom:16px">
+        <div style="background:#f3f6fb;border-bottom:1px solid #e4eaf2;padding:11px 18px;display:flex;align-items:center;gap:10px">
+          <span style="width:26px;height:26px;border-radius:50%;background:#1a3b72;color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center">{{ t.n }}</span>
+          <span style="font-size:14px;font-weight:700;color:#1a2744">{{ t.titulo }}</span>
+        </div>
+        <div style="padding:14px 18px">
+          <div style="font-size:12.5px;color:#5a6e9a;line-height:1.6;margin-bottom:10px">{{ t.intro }}</div>
+          <ol style="margin:0;padding-left:20px;font-size:12.5px;line-height:1.75;color:#33415c">
+            <sc-for list="{{ t.passos }}" as="ps" hint-placeholder-count="3">
+              <li>{{ ps }}</li>
+            </sc-for>
+          </ol>
+          <sc-if value="{{ t.dica }}" hint-placeholder-val="{{ false }}">
+            <div style="background:#fdf9f0;border-left:4px solid #c8960c;border-radius:0 6px 6px 0;padding:9px 13px;font-size:11.5px;line-height:1.55;color:#7a5800;margin-top:11px">💡 {{ t.dica }}</div>
+          </sc-if>
+        </div>
+      </div>
+    </sc-for>
+
+    <div style="margin-top:30px;padding-top:14px;border-top:1px solid #e4eaf2;font-size:11px;color:#aab4c8;display:flex;justify-content:space-between"><span>Aurora · Fundação Aurora de Previdência Privada · PAC 2026</span><span>Manual do Usuário</span></div>
+
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  renderVals(){
+    return {
+      doPrint:()=>window.print(),
+      papeis:[
+        {nome:'Analista (colaborador)',desc:'Vê e solicita cursos apenas para si. Acompanha o andamento das suas solicitações e anexa o certificado ao final.'},
+        {nome:'Gerente da área',desc:'Solicita para colaboradores da sua área, aprova os pedidos da área (1ª etapa) e acompanha o orçamento departamental. Quando ele mesmo solicita, o pedido pula a aprovação do gerente e segue direto para o Gecon.'},
+        {nome:'Gecon',desc:'Vê tudo, solicita para qualquer colaborador, aprova a etapa Gecon e acompanha os dois blocos de orçamento (Departamental e Institucional).'},
+        {nome:'Selog',desc:'Vê tudo, realiza a inscrição final, informa passagem/diária/transporte, envia e-mail ao colaborador e lança cursos institucionais.'},
+        {nome:'Diretoria',desc:'Vê e aprova apenas os pedidos dos gerentes da sua diretoria (fluxo: Gerente → Diretoria → Gecon → Selog). Orçamento e Relatórios limitados à própria diretoria.'}
+      ],
+      orgNota:'Cargos: Analista, Gerente, Coordenação. Gerentes e Coordenadores de cada área foram definidos na estrutura oficial da Aurora (PRESI, DIRAP, DIACO, DIBEN).',
+      fluxo:[
+        {t:'Solicitação',d:'Colaborador cria e assina',bg:'#1a3b72'},
+        {t:'Gerente',d:'Aprova e assina',bg:'#26508f'},
+        {t:'Gecon',d:'Aprova e assina',bg:'#3367a8'},
+        {t:'Selog',d:'Inscreve e assina',bg:'#1f7a4d'}
+      ],
+      telas:[
+        {n:'1',titulo:'Início — cursos institucionais',intro:'Primeira tela ao entrar. Mostra os cursos ofertados pela Aurora que você tem permissão de ver, com período de inscrição e data de publicação.',
+          passos:['Veja os cursos disponíveis em cartões.','Confira o período de inscrição e abra o link ou o documento de divulgação.','Clique em “Tenho interesse” para iniciar a inscrição — os dados do curso já vêm preenchidos; confirme e assine.'],
+          dica:'Selog e Gecon têm o botão “Lançar curso institucional” para abrir novas ofertas e definir quem pode visualizá-las.'},
+        {n:'2',titulo:'Nova Solicitação',intro:'Formulário para pedir um curso. A identificação do colaborador é preenchida automaticamente.',
+          passos:['Selecione o colaborador (analista já vem como você mesmo).','Escolha o curso (lista da área ou “Outro”), o tipo de ação e a modalidade (Online/Presencial).','Informe a divulgação: cole o link OU anexe o documento PDF (obrigatório).','Preencha instituição, CNPJ (validado), datas, carga horária e, se presencial, a cidade.','Indique se haverá certificado/declaração e a relevância para a área.','Clique em “Solicitar e assinar”. Pronto: o pedido entra no fluxo.'],
+          dica:'A data de início não pode ser anterior à data de hoje (validação no calendário e no envio).','Se a cidade for fora de Brasília, o Selog informará passagem, diária e transporte mais adiante.'},
+        {n:'3',titulo:'Lista de Solicitações',intro:'Mostra suas solicitações (ou as da sua área/empresa, conforme o papel) com a linha do tempo de cada etapa.',
+          passos:['Use os filtros Todas / Em andamento / Concluídas / Recusadas.','Clique em um cartão para ver os detalhes, assinaturas e histórico.','Gerente e Selog: um painel amarelo no topo mostra colaboradores com cursos concluídos sem certificado, com link direto para a solicitação.'],
+          dica:''},
+        {n:'4',titulo:'Aprovações',intro:'Fila do que está aguardando a sua assinatura (Gerente, Gecon ou Selog).',
+          passos:['Veja os pedidos pendentes para você, com contador no menu.','Confira a divulgação do curso pelo link/documento.','Clique em “Aprovar e assinar”, “Recusar” ou “Detalhes”.','O Selog usa “Realizar inscrição e assinar” para concluir o processo.'],
+          dica:'Se o valor do curso estourar o saldo do orçamento da área no ano, o pedido mostra o selo ⚠ e a aprovação pede uma segunda confirmação; a ação fica registrada no log.'},
+        {n:'5',titulo:'Detalhe da solicitação',intro:'Todos os dados do pedido, a linha do tempo, as assinaturas e o log de movimentações.',
+          passos:['Acompanhe cada etapa e quem assinou.','Selog: ao concluir, envie o e-mail ao colaborador e, se for fora de Brasília, informe passagem/diária/transporte.','Após concluído, o colaborador anexa o certificado (PDF) — que fica visível a colaborador, gerente, Gecon e Selog e não pode ser excluído.'],
+          dica:''},
+        {n:'6',titulo:'Orçamento',intro:'Gerente vê o orçamento da sua área (bloco Departamental). Gecon e Selog veem os dois blocos separados — Departamental e Institucional — além das viagens.',
+          passos:['Acompanhe previsto, realizado, comprometido e saldo, com gráficos de utilização.','Gecon/Selog: veja o gráfico de passagem/diária/transporte (com opção de unir os valores) e a contagem de solicitações por situação.'],
+          dica:'O “comprometido” só conta depois que o Gecon aprova o pedido.'},
+        {n:'7',titulo:'Relatórios do Funcionário',intro:'Indicadores por colaborador, com filtros de mês e ano.',
+          passos:['Selecione o funcionário (analista já vê apenas a si).','Filtre por mês e ano, se quiser.','Veja o número de cursos, o valor gasto, o gasto total com viagens e os gráficos de cursos por mês e composição do gasto.'],
+          dica:''},
+        {n:'8',titulo:'Notificações',intro:'O sino no topo avisa sobre novidades.',
+          passos:['Um curso institucional aberto notifica quem pode vê-lo.','Quando um pedido chega para a sua etapa, você é notificado (gerente, Gecon ou Selog).','A conclusão da inscrição notifica o colaborador.','Clique no sino para ver e marcar como lidas.','Notificação de certificado pendente: o colaborador vê apenas "Abrir solicitação"; Gerente e Selog veem também "✉ Enviar lembrete por e-mail".'],
+          dica:''}
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

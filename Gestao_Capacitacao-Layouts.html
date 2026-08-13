@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>*{box-sizing:border-box;}body{margin:0;}</style>
+</helmet>
+<div style="min-width:100%;min-height:100vh;box-sizing:border-box;padding:44px 48px;background:#e7e5df;width:max-content;font-family:'Segoe UI',Arial,sans-serif;color:#1a2744">
+
+  <!-- HEADER -->
+  <div style="max-width:1080px;margin-bottom:30px;display:flex;align-items:center;gap:18px">
+    <div>
+      <div style="font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#8a7f6d;margin-bottom:5px">Aurora · PAC 2026 · Mapa do protótipo</div>
+      <h1 style="font-size:27px;font-weight:700;margin:0;letter-spacing:-.01em">Sistema de Solicitação de Cursos</h1>
+      <p style="font-size:13.5px;line-height:1.6;color:#5a6e9a;margin:6px 0 0;max-width:820px">Visão geral das telas, papéis e do fluxo do protótipo funcional. O sistema interativo está em <strong>Sistema Capacitacao.dc.html</strong>; a documentação técnica em <strong>Documentacao para DEV.dc.html</strong>.</p>
+    </div>
+  </div>
+
+  <!-- ROW 1: papéis + fluxo -->
+  <div style="display:flex;gap:36px;align-items:flex-start;margin-bottom:36px">
+
+    <!-- PAPÉIS -->
+    <div style="flex:none;width:520px">
+      <div style="font-size:13px;font-weight:700;color:#1a2744;margin-bottom:12px">Papéis &amp; permissões</div>
+      <div style="background:#fff;border-radius:2px;box-shadow:0 1px 3px rgba(0,0,0,.08);overflow:hidden">
+        <div style="display:grid;grid-template-columns:1fr 1.4fr 1.1fr 1fr;background:#1a3b72;color:#fff;font-size:11px;font-weight:600">
+          <div style="padding:9px 12px">Papel</div><div style="padding:9px 12px">Solicita para</div><div style="padding:9px 12px">Orçamento</div><div style="padding:9px 12px">Aprova</div>
+        </div>
+        <sc-for list="{{ roles }}" as="r" hint-placeholder-count="4">
+          <div style="display:grid;grid-template-columns:1fr 1.4fr 1.1fr 1fr;border-bottom:1px solid #eef1f7;font-size:11.5px">
+            <div style="padding:10px 12px;font-weight:700;color:#1a3b72">{{ r.papel }}</div>
+            <div style="padding:10px 12px;color:#33415c">{{ r.solicita }}</div>
+            <div style="padding:10px 12px;color:#33415c">{{ r.orc }}</div>
+            <div style="padding:10px 12px;color:#33415c">{{ r.aprova }}</div>
+          </div>
+        </sc-for>
+      </div>
+      <div style="font-size:11px;color:#8a7f6d;margin-top:10px;line-height:1.55">Orçamento e cursos são por <strong>gerência</strong>; setores herdam da gerência-mãe. Bloco institucional (R$ 285.000) é verba à parte, aberto por Gecon/Selog.</div>
+    </div>
+
+    <!-- FLUXO -->
+    <div style="flex:none;width:500px">
+      <div style="font-size:13px;font-weight:700;color:#1a2744;margin-bottom:12px">Fluxo de aprovação (assinatura + log em cada etapa)</div>
+      <div style="background:#fff;border-radius:2px;box-shadow:0 1px 3px rgba(0,0,0,.08);padding:22px 24px">
+        <div style="display:flex">
+          <sc-for list="{{ flow }}" as="s" hint-placeholder-count="4">
+            <div style="position:relative;flex:1;display:flex;flex-direction:column;align-items:center">
+              <div style="{{ s.leftLine }}"></div>
+              <div style="{{ s.rightLine }}"></div>
+              <div style="position:relative;z-index:1;width:30px;height:30px;border-radius:50%;background:{{ s.bg }};color:#fff;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center">{{ s.n }}</div>
+              <div style="margin-top:9px;font-size:11.5px;font-weight:700;color:#1a2744;text-align:center">{{ s.titulo }}</div>
+              <div style="font-size:10px;color:#8a9bbf;margin-top:3px;text-align:center;line-height:1.35">{{ s.quem }}</div>
+            </div>
+          </sc-for>
+        </div>
+        <div style="margin-top:20px;display:flex;gap:8px;flex-wrap:wrap">
+          <span style="font-size:10.5px;font-weight:700;color:#5a6e9a;background:#eef1f7;border:1px solid #d4dbe8;padding:4px 10px;border-radius:20px">Enviado</span>
+          <span style="font-size:10.5px;font-weight:700;color:#8a6200;background:#fdf9f0;border:1px solid #e7d6a8;padding:4px 10px;border-radius:20px">Em análise (gerente → gecon → selog)</span>
+          <span style="font-size:10.5px;font-weight:700;color:#1f7a4d;background:#eaf6ef;border:1px solid #b9e0c9;padding:4px 10px;border-radius:20px">Inscrição realizada</span>
+          <span style="font-size:10.5px;font-weight:700;color:#b3261e;background:#fdecea;border:1px solid #f3c4bf;padding:4px 10px;border-radius:20px">Recusado</span>
+        </div>
+        <div style="font-size:11px;color:#8a7f6d;margin-top:16px;line-height:1.55">Concluído pelo Selog → e-mail ao colaborador (com link, se online). Depois, o colaborador anexa o <strong>certificado em PDF</strong> (visível a colaborador, gerente, Gecon e Selog; não pode ser excluído).</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ROW 2: telas -->
+  <div style="font-size:13px;font-weight:700;color:#1a2744;margin-bottom:14px">Telas do sistema</div>
+  <div style="display:flex;gap:24px;align-items:flex-start">
+    <sc-for list="{{ screens }}" as="sc" hint-placeholder-count="5">
+      <div style="flex:none;width:300px">
+        <div style="font-size:12px;font-weight:700;color:#1a2744;margin-bottom:9px">{{ sc.titulo }}</div>
+        <div style="background:#fff;border-radius:2px;box-shadow:0 1px 3px rgba(0,0,0,.08);overflow:hidden;height:228px;display:flex;flex-direction:column">
+          <div style="background:#152f5c;padding:10px 14px;display:flex;align-items:center;gap:9px">
+            <div style="width:8px;height:8px;border-radius:2px;background:rgba(255,255,255,.5)"></div>
+            <div style="color:#fff;font-size:11.5px;font-weight:600">{{ sc.barra }}</div>
+          </div>
+          <div style="padding:14px;flex:1;background:#f6f8fc">
+            <sc-for list="{{ sc.bullets }}" as="b" hint-placeholder-count="3">
+              <div style="display:flex;gap:8px;margin-bottom:9px;font-size:11.5px;color:#33415c;line-height:1.4"><span style="color:#1a3b72;flex-shrink:0">▸</span><span>{{ b }}</span></div>
+            </sc-for>
+          </div>
+        </div>
+        <div style="font-size:10.5px;color:#8a7f6d;margin-top:8px;line-height:1.5">{{ sc.papeis }}</div>
+      </div>
+    </sc-for>
+  </div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  renderVals(){
+    const line=(side,on)=>'position:absolute;top:14px;'+side+':0;width:50%;height:3px;background:'+(on?'#1a3b72':'#cbd6e8');
+    const flowDefs=[
+      {n:'1',titulo:'Solicitação',quem:'Colaborador / solicitante',bg:'#1a3b72'},
+      {n:'2',titulo:'Gerente',quem:'Gerente da área',bg:'#26508f'},
+      {n:'3',titulo:'Gecon',quem:'Contab. e Logística',bg:'#3367a8'},
+      {n:'4',titulo:'Selog',quem:'Inscrição final',bg:'#1f7a4d'}
+    ];
+    const flow=flowDefs.map((s,i)=>({...s,leftLine:i===0?'display:none':line('left',true),rightLine:i===3?'display:none':line('right',true)}));
+    return {
+      roles:[
+        {papel:'Analista',solicita:'Apenas para si',orc:'Não vê',aprova:'—'},
+        {papel:'Gerente',solicita:'Colaboradores da sua área',orc:'Só da sua área',aprova:'Etapa Gerente'},
+        {papel:'Gecon',solicita:'Qualquer colaborador',orc:'Todas as áreas',aprova:'Etapa Gecon'},
+        {papel:'Selog',solicita:'Qualquer colaborador',orc:'Todas as áreas',aprova:'Inscrição'}
+      ],
+      flow,
+      screens:[
+        {titulo:'Minhas Solicitações / Lista',barra:'Lista',papeis:'Todos — escopo varia por papel',bullets:['Cartões com curso, colaborador e dados','Linha do tempo das 4 etapas em cada cartão','Filtros: Todas · Em andamento · Concluídas','Clique abre o detalhe']},
+        {titulo:'Aprovações',barra:'Aprovações',papeis:'Gerente · Gecon · Selog',bullets:['Fila do que aguarda sua assinatura','Contador no menu lateral','Aprovar e assinar / Recusar / Detalhes','Selog: realizar inscrição final']},
+        {titulo:'Nova Solicitação',barra:'Nova Solicitação',papeis:'Todos (escopo por papel)',bullets:['Identificação auto-preenchida pelo colaborador','Curso por área + Online/Presencial','Barra de % de preenchimento','Solicitar e assinar eletronicamente']},
+        {titulo:'Detalhe da Solicitação',barra:'Detalhe',papeis:'Quem tem acesso à solicitação',bullets:['Timeline, assinaturas e log completo','Ações conforme papel e etapa','E-mail ao colaborador (Selog)','Ver certificado em PDF']},
+        {titulo:'Orçamento',barra:'Orçamento',papeis:'Gerente (sua área) · Gecon/Selog (todas)',bullets:['Previsto · Realizado · Comprometido · Saldo','Rosca de utilização + barras por curso','Gecon/Selog: ranking e visão por diretoria','Bloco institucional destacado']}
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

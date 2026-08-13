@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+  *{box-sizing:border-box;}
+  body{margin:0;background:#e7e5df;}
+  @media print{body{background:#fff;} .doc-no-print{display:none !important;} .doc-page{box-shadow:none !important;margin:0 !important;width:100% !important;} @page{margin:1.4cm;size:A4;}}
+  .doc-page h2{scroll-margin-top:20px;}
+</style>
+</helmet>
+<div style="font-family:'Segoe UI',Arial,sans-serif;color:#1a2744;padding:56px 24px;min-height:100vh">
+
+  <div class="doc-no-print" style="max-width:820px;margin:0 auto 16px;display:flex;justify-content:flex-end;gap:10px">
+    <div onClick="{{ doPrint }}" style="background:#1a3b72;color:#fff;font-size:12.5px;font-weight:600;padding:9px 18px;border-radius:7px;cursor:pointer">🖶 Imprimir / Salvar PDF</div>
+  </div>
+
+  <div class="doc-page" style="max-width:1360px;margin:0 auto;background:#fff;box-shadow:0 2px 20px rgba(0,0,0,.10);padding:72px 112px 92px;border-radius:3px">
+
+    <!-- cover -->
+    <div style="display:flex;align-items:center;gap:16px;border-bottom:3px solid #1a3b72;padding-bottom:20px;margin-bottom:8px">
+      <div>
+        <div style="font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#8a9bbf">Aurora</div>
+        <div style="font-size:25px;font-weight:700;color:#1a2744;line-height:1.15;margin-top:3px">Gestão de Capacitação</div>
+        <div style="font-size:13.5px;color:#5a6e9a;margin-top:3px">Documentação funcional para desenvolvimento (Java/Spring Boot + Angular)</div>
+      </div>
+    </div>
+    <div style="font-size:11.5px;color:#aab4c8;margin-bottom:30px">Documento de referência · gerado a partir do protótipo HTML · uso interno</div>
+
+    <!-- 1 -->
+    <h2 style="font-size:16px;font-weight:700;color:#1a3b72;border-bottom:1px solid #e4eaf2;padding-bottom:6px;margin:0 0 12px">1. Visão geral</h2>
+    <p style="font-size:13.5px;line-height:1.7;color:#33415c;margin:0 0 12px">O sistema unifica, em um só fluxo, o <strong>formulário de solicitação de capacitação (PAC)</strong> e o <strong>controle de capacitação/orçamento</strong>. Ele roda na Intranet da Aurora e identifica automaticamente o usuário logado (SSO). A partir do papel do usuário, o sistema controla o que ele vê e o que pode solicitar/aprovar. Cada solicitação percorre um fluxo de aprovação com <strong>assinatura eletrônica</strong> em cada etapa e <strong>registro de log</strong> (data/hora) de todas as movimentações.</p>
+    <div style="background:#eef3fb;border-left:4px solid #1a3b72;border-radius:0 6px 6px 0;padding:12px 16px;font-size:12.5px;line-height:1.65;color:#2d4278;margin-bottom:8px"><strong>Protótipo:</strong> o seletor de usuário (canto inferior esquerdo) <strong>simula</strong> o login da Intranet, permitindo demonstrar cada papel. Em produção, o usuário e seu papel virão do SSO/diretório corporativo.</div>
+
+    <!-- 2 -->
+    <h2 style="font-size:16px;font-weight:700;color:#1a3b72;border-bottom:1px solid #e4eaf2;padding-bottom:6px;margin:26px 0 12px">2. Papéis e permissões</h2>
+    <table style="width:100%;border-collapse:collapse;font-size:12px">
+      <thead><tr style="background:#1a3b72;color:#fff"><th style="text-align:left;padding:8px 10px;font-weight:600">Papel</th><th style="text-align:left;padding:8px 10px;font-weight:600">Vê as solicitações</th><th style="text-align:left;padding:8px 10px;font-weight:600">Pode solicitar para</th><th style="text-align:left;padding:8px 10px;font-weight:600">Orçamento</th><th style="text-align:left;padding:8px 10px;font-weight:600">Aprova</th></tr></thead>
+      <tbody>
+        <sc-for list="{{ roles }}" as="r" hint-placeholder-count="4">
+          <tr style="border-bottom:1px solid #eef1f7"><td style="padding:8px 10px;font-weight:700;color:#1a3b72">{{ r.papel }}</td><td style="padding:8px 10px;color:#33415c">{{ r.ve }}</td><td style="padding:8px 10px;color:#33415c">{{ r.solicita }}</td><td style="padding:8px 10px;color:#33415c">{{ r.orc }}</td><td style="padding:8px 10px;color:#33415c">{{ r.aprova }}</td></tr>
+        </sc-for>
+      </tbody>
+    </table>
+    <ul style="font-size:12.5px;line-height:1.7;color:#33415c;margin:12px 0 0;padding-left:18px">
+      <li>O <strong>Gerente</strong> só enxerga e atua sobre colaboradores da <strong>sua própria área</strong> (inclusive ele mesmo).</li>
+      <li><strong>Gecon</strong> e <strong>Selog</strong> têm visão de toda a empresa: veem todas as solicitações, todos os orçamentos e podem solicitar para qualquer colaborador.</li>
+      <li>O <strong>Analista</strong> (colaborador comum) vê apenas os seus próprios cursos e solicita apenas para si.</li>
+    </ul>
+
+    <!-- 3 -->
+    <h2 style="font-size:16px;font-weight:700;color:#1a3b72;border-bottom:1px solid #e4eaf2;padding-bottom:6px;margin:26px 0 12px">3. Fluxo de aprovação (varia conforme quem solicita)</h2>
+    <p style="font-size:13.5px;line-height:1.7;color:#33415c;margin:0 0 14px">A cada etapa o responsável <strong>assina</strong> (nome + papel + data/hora) e o pedido avança. Em qualquer etapa de análise é possível <strong>recusar</strong>. As etapas percorridas <strong>dependem do papel de quem abre a solicitação</strong>:</p>
+    <div style="display:flex;align-items:stretch;gap:0;margin-bottom:14px">
+      <sc-for list="{{ flow }}" as="st" hint-placeholder-count="4">
+        <div style="flex:1;text-align:center">
+          <div style="background:{{ st.bg }};color:#fff;border-radius:8px;padding:10px 6px;margin:0 4px">
+            <div style="font-size:12.5px;font-weight:700">{{ st.titulo }}</div>
+            <div style="font-size:10.5px;opacity:.85;margin-top:3px;line-height:1.35">{{ st.quem }}</div>
+          </div>
+          <div style="font-size:10.5px;color:#8a9bbf;margin-top:6px;line-height:1.4">{{ st.acao }}</div>
+        </div>
+      </sc-for>
+    </div>
+    <table style="width:100%;border-collapse:collapse;font-size:12px;margin-top:6px">
+      <thead><tr style="background:#f3f6fb;color:#5a6e9a"><th style="text-align:left;padding:7px 10px;font-weight:700;border-bottom:1px solid #e4eaf2">Quem solicita</th><th style="text-align:left;padding:7px 10px;font-weight:700;border-bottom:1px solid #e4eaf2">Rota de aprovação</th></tr></thead>
+      <tbody>
+        <tr style="border-bottom:1px solid #eef1f7"><td style="padding:7px 10px;color:#33415c"><strong>Analista</strong> (ou Gerente)</td><td style="padding:7px 10px;color:#33415c">Solicitação → Gerente → Gecon → Selog (inscrição)</td></tr>
+        <tr style="border-bottom:1px solid #eef1f7"><td style="padding:7px 10px;color:#33415c"><strong>Gerente</strong> (para colaborador da sua área)</td><td style="padding:7px 10px;color:#33415c">Solicitação → Gecon → Selog (inscrição) — <em>pula a própria aprovação do gerente</em></td></tr>
+        <tr style="border-bottom:1px solid #eef1f7"><td style="padding:7px 10px;color:#33415c"><strong>Gecon</strong></td><td style="padding:7px 10px;color:#33415c">Solicitação → Selog (inscrição) — <em>pula gerente e gecon</em></td></tr>
+        <tr style="border-bottom:1px solid #eef1f7"><td style="padding:7px 10px;color:#33415c"><strong>Selog</strong></td><td style="padding:7px 10px;color:#33415c">Solicitação → Gecon → Selog (inscrição) — <em>pula gerente</em></td></tr>
+      </tbody>
+    </table>
+    <div style="background:#eef3fb;border-left:4px solid #1a3b72;border-radius:0 6px 6px 0;padding:10px 14px;font-size:12px;line-height:1.6;color:#2d4278;margin:12px 0 0">Quando <strong>Gecon ou Selog</strong> solicitam, <strong>não há aprovação do gerente</strong> do colaborador. Setores herdam o gerente da gerência-mãe para a etapa “Gerente”. Estado alternativo: <em>Recusado</em> (encerra o fluxo, com log do responsável).</div>
+
+    <!-- 4 -->
+    <h2 style="font-size:16px;font-weight:700;color:#1a3b72;border-bottom:1px solid #e4eaf2;padding-bottom:6px;margin:26px 0 12px">4. Tela “Nova Solicitação”</h2>
+    <p style="font-size:13px;line-height:1.6;color:#33415c;margin:0 0 10px">Campos obrigatórios marcados com <span style="color:#c0392b">*</span>. Ao selecionar o colaborador, os dados de identificação são <strong>preenchidos automaticamente</strong> a partir do cadastro.</p>
+    <div style="font-size:12px;font-weight:700;color:#1a3b72;margin:6px 0 4px">Seção 1 — Identificação (auto-preenchida pelo colaborador)</div>
+    <p style="font-size:12.5px;line-height:1.65;color:#33415c;margin:0 0 10px">Colaborador*, Matrícula/ID, Data da solicitação (data do dia), E-mail institucional, Cargo/Função, Diretoria, Gestor responsável.</p>
+    <div style="font-size:12px;font-weight:700;color:#1a3b72;margin:6px 0 4px">Seção 2 — Dados da Capacitação</div>
+    <p style="font-size:12.5px;line-height:1.65;color:#33415c;margin:0 0 6px">Curso/Tema* (dropdown por gerência + “Outro”), Tipo de ação* (Curso, Treinamento, Seminário/Congresso, Workshop/Palestra, Certificação — <strong>sem duplicar a modalidade</strong>), <strong>Modalidade* (Online / Presencial)</strong>, <strong>Link do curso / documento de divulgação* (obrigatório)</strong>, Instituição ofertante* e CNPJ (mascarado e validado), Formato/local/carga horária*, Carga horária*, Data de início* e término*, Horário das aulas, Valor previsto (opcional), <strong>Certificado ou declaração de conclusão* (Sim, será apresentado / Não se aplica)</strong>, Bloco do PAC.</p>
+    <div style="background:#fdf9f0;border-left:4px solid #c8960c;border-radius:0 6px 6px 0;padding:10px 14px;font-size:12px;line-height:1.6;color:#7a5800;margin:0 0 10px">A <strong>data de início não pode ser anterior à data de hoje</strong> — validada no campo (atributo <code>min</code>) e no envio do formulário. O <strong>link/documento de divulgação é obrigatório</strong> — permite a gerente, Gecon e Selog saber qual é o curso e onde será feita a inscrição. O <strong>CNPJ</strong> tem máscara (##.###.###/####-##) e validação de dígitos (não aceita números excedentes/incorretos). O <strong>Bloco do PAC</strong> é “Departamental” por padrão; “Institucional” fica habilitado para <strong>Gecon/Selog</strong> ou ao inscrever-se em um curso institucional.</div>
+    <div style="font-size:12px;font-weight:700;color:#1a3b72;margin:6px 0 4px">Seção 3 — Justificativa</div>
+    <p style="font-size:12.5px;line-height:1.65;color:#33415c;margin:0 0 8px">Relevância para a área de atuação*. Ao enviar, o solicitante <strong>assina</strong> e o pedido entra no fluxo.</p>
+
+    <!-- 4b -->
+    <h2 style="font-size:16px;font-weight:700;color:#1a3b72;border-bottom:1px solid #e4eaf2;padding-bottom:6px;margin:26px 0 12px">4.1. Aba “Aprovações”</h2>
+    <p style="font-size:13px;line-height:1.7;color:#33415c;margin:0 0 8px">Disponível para Gerente, Gecon e Selog. Mostra uma <strong>fila do que aguarda a assinatura do usuário atual</strong>, conforme a etapa do fluxo, com contador no menu. Cada item permite <strong>Aprovar e assinar</strong>, <strong>Recusar</strong> ou abrir <strong>Detalhes</strong> — sem precisar entrar em cada solicitação.</p>
+    <ul style="font-size:12.5px;line-height:1.7;color:#33415c;margin:0;padding-left:18px">
+      <li><strong>Gerente:</strong> pedidos da sua área no estado “enviado”.</li>
+      <li><strong>Gecon:</strong> pedidos no estado “aprovado pelo gerente”.</li>
+      <li><strong>Selog:</strong> pedidos no estado “aprovado pelo Gecon”, para realizar a inscrição final.</li>
+    </ul>
+
+    <!-- 4.2 -->
+    <h2 style="font-size:16px;font-weight:700;color:#1a3b72;border-bottom:1px solid #e4eaf2;padding-bottom:6px;margin:26px 0 12px">4.2. Validação de escopo do curso</h2>
+    <ul style="font-size:12.5px;line-height:1.7;color:#33415c;margin:0;padding-left:18px">
+      <li>Áreas com lista predefinida de cursos: o colaborador escolhe apenas do dropdown — sem opção "Outro" para digitar livremente.</li>
+      <li>Áreas sem lista predefinida: campo de texto livre (o sistema ainda valida o link).</li>
+      <li>Ao preencher o link de divulgação, o sistema extrai palavras do URL e verifica se há termos associados a <strong>outra área</strong>. Se encontrar: <strong>Analista e Gerente são bloqueados</strong>; <strong>Gecon/Selog</strong> recebem aviso mas podem prosseguir (escopo de toda a empresa).</li>
+      <li>A mesma verificação aplica-se ao nome do curso quando digitado livremente — comparado contra as listas de todas as outras áreas.</li>
+      <li>O aviso vermelho indica o termo detectado, a fonte ("link" ou "nome") e a área correspondente.</li>
+    </ul>
+
+    <!-- 4.3 -->
+    <h2 style="font-size:16px;font-weight:700;color:#1a3b72;border-bottom:1px solid #e4eaf2;padding-bottom:6px;margin:26px 0 12px">4.3. Estrutura organizacional — cargos</h2>
+    <p style="font-size:12.5px;line-height:1.6;color:#33415c;margin:0 0 10px">Cargos usados no sistema: <strong>Gerente</strong> (aprova a etapa Gerente), <strong>Coordenação</strong> (sem papel de aprovação especial) e <strong>Analista</strong>. Os diretores de cada área são a referência do "gestor responsável" exibida na identificação do colaborador.</p>
+    <table style="width:100%;border-collapse:collapse;font-size:11.5px">
+      <thead><tr style="background:#1a3b72;color:#fff"><th style="text-align:left;padding:7px 10px">Área</th><th style="text-align:left;padding:7px 10px">Gerente</th><th style="text-align:left;padding:7px 10px">Coordenações</th><th style="text-align:left;padding:7px 10px">Diretoria</th></tr></thead>
+      <tbody>
+        <tr style="border-bottom:1px solid #eef1f7"><td style="padding:7px 10px;font-weight:600;color:#1a3b72">AUDIT</td><td style="padding:7px 10px;color:#33415c">Simone Vedovatto Trindade</td><td style="padding:7px 10px;color:#8a9bbf">—</td><td style="padding:7px 10px;color:#33415c">PRESI</td></tr>
+        <tr style="border-bottom:1px solid #eef1f7"><td style="padding:7px 10px;font-weight:600;color:#1a3b72">COJUR</td><td style="padding:7px 10px;color:#33415c">Ricardo Pilger Osorio</td><td style="padding:7px 10px;color:#8a9bbf">—</td><td style="padding:7px 10px;color:#33415c">PRESI</td></tr>
+        <tr style="border-bottom:1px solid #eef1f7"><td style="padding:7px 10px;font-weight:600;color:#1a3b72">GECAP</td><td style="padding:7px 10px;color:#33415c">Thiago Grazioli Cavalvante</td><td style="padding:7px 10px;color:#8a9bbf">—</td><td style="padding:7px 10px;color:#33415c">PRESI</td></tr>
+        <tr style="border-bottom:1px solid #eef1f7"><td style="padding:7px 10px;font-weight:600;color:#1a3b72">GECOR</td><td style="padding:7px 10px;color:#33415c">Marta Villar Redivo</td><td style="padding:7px 10px;color:#33415c">Adriano Toledo Wagner</td><td style="padding:7px 10px;color:#33415c">PRESI</td></tr>
+        <tr style="border-bottom:1px solid #eef1f7"><td style="padding:7px 10px;font-weight:600;color:#1a3b72">GERIS</td><td style="padding:7px 10px;color:#33415c">Monica Wagner Casagrande</td><td style="padding:7px 10px;color:#8a9bbf">—</td><td style="padding:7px 10px;color:#33415c">PRESI</td></tr>
+        <tr style="border-bottom:1px solid #eef1f7"><td style="padding:7px 10px;font-weight:600;color:#1a3b72">SECRE</td><td style="padding:7px 10px;color:#33415c">Aline Redivo Escobar</td><td style="padding:7px 10px;color:#33415c">Priscila Escobar Comparin</td><td style="padding:7px 10px;color:#33415c">PRESI</td></tr>
+        <tr style="border-bottom:1px solid #eef1f7"><td style="padding:7px 10px;font-weight:600;color:#1a3b72">GERAP</td><td style="padding:7px 10px;color:#33415c">Michele Bittar Feitosa</td><td style="padding:7px 10px;color:#8a9bbf">—</td><td style="padding:7px 10px;color:#33415c">DIRAP</td></tr>
+        <tr style="border-bottom:1px solid #eef1f7"><td style="padding:7px 10px;font-weight:600;color:#1a3b72">GETEC</td><td style="padding:7px 10px;color:#33415c">Marcelo Lacerda Loureiro</td><td style="padding:7px 10px;color:#8a9bbf">—</td><td style="padding:7px 10px;color:#33415c">DIRAP</td></tr>
+        <tr style="border-bottom:1px solid #eef1f7"><td style="padding:7px 10px;font-weight:600;color:#1a3b72">GECON</td><td style="padding:7px 10px;color:#33415c">Cibele Portela Buzzi</td><td style="padding:7px 10px;color:#33415c">Selma Volpato Bittar</td><td style="padding:7px 10px;color:#33415c">DIACO</td></tr>
+        <tr style="border-bottom:1px solid #eef1f7"><td style="padding:7px 10px;font-weight:600;color:#1a3b72">GEFIN</td><td style="padding:7px 10px;color:#33415c">Wagner Bonfim Chagas</td><td style="padding:7px 10px;color:#8a9bbf">—</td><td style="padding:7px 10px;color:#33415c">DIACO</td></tr>
+        <tr style="border-bottom:1px solid #eef1f7"><td style="padding:7px 10px;font-weight:600;color:#1a3b72">GEINF</td><td style="padding:7px 10px;color:#33415c">Roberta Zampieri Zamboni</td><td style="padding:7px 10px;color:#8a9bbf">—</td><td style="padding:7px 10px;color:#33415c">DIACO</td></tr>
+        <tr style="border-bottom:1px solid #eef1f7"><td style="padding:7px 10px;font-weight:600;color:#1a3b72">SETES</td><td style="padding:7px 10px;color:#8a9bbf">herda GEFIN</td><td style="padding:7px 10px;color:#33415c">Raquel Antunes Piccoli</td><td style="padding:7px 10px;color:#33415c">DIACO</td></tr>
+        <tr style="border-bottom:1px solid #eef1f7"><td style="padding:7px 10px;font-weight:600;color:#1a3b72">SESUP</td><td style="padding:7px 10px;color:#8a9bbf">herda GEINF</td><td style="padding:7px 10px;color:#33415c">Larissa Buzzi Antunes</td><td style="padding:7px 10px;color:#33415c">DIACO</td></tr>
+        <tr style="border-bottom:1px solid #eef1f7"><td style="padding:7px 10px;font-weight:600;color:#1a3b72">GEBEN</td><td style="padding:7px 10px;color:#33415c">Fabio Portela Buzzi</td><td style="padding:7px 10px;color:#8a9bbf">—</td><td style="padding:7px 10px;color:#33415c">DIBEN</td></tr>
+        <tr style="border-bottom:1px solid #eef1f7"><td style="padding:7px 10px;font-weight:600;color:#1a3b72">SEFOP</td><td style="padding:7px 10px;color:#8a9bbf">herda GEBEN</td><td style="padding:7px 10px;color:#33415c">Cibele Fialho Delgado</td><td style="padding:7px 10px;color:#33415c">DIBEN</td></tr>
+        <tr style="border-bottom:1px solid #eef1f7"><td style="padding:7px 10px;font-weight:600;color:#1a3b72">GEOPE</td><td style="padding:7px 10px;color:#33415c">Anderson Furtado Cavalcanti</td><td style="padding:7px 10px;color:#8a9bbf">—</td><td style="padding:7px 10px;color:#33415c">DIBEN</td></tr>
+        <tr style="border-bottom:1px solid #eef1f7"><td style="padding:7px 10px;font-weight:600;color:#1a3b72">SECAB</td><td style="padding:7px 10px;color:#8a9bbf">herda GEOPE</td><td style="padding:7px 10px;color:#33415c">Sabrina Delgado Galvao</td><td style="padding:7px 10px;color:#33415c">DIBEN</td></tr>
+      </tbody>
+    </table>
+
+    <!-- 5 -->
+    <h2 style="font-size:16px;font-weight:700;color:#1a3b72;border-bottom:1px solid #e4eaf2;padding-bottom:6px;margin:26px 0 12px">5. Acompanhamento, assinaturas e logs</h2>
+    <ul style="font-size:12.5px;line-height:1.7;color:#33415c;margin:0;padding-left:18px">
+      <li>A lista mostra o <strong>histórico de cursos</strong> de cada solicitação com a etapa atual do processo (linha do tempo visual).</li>
+      <li>Filtros disponíveis: <strong>Todas / Em andamento / Concluídas / Recusadas</strong> (+ "Apenas minhas" para Gecon/Selog). A aba Recusadas exibe o motivo registrado na recusa.</li>
+      <li><strong>Gerente e Selog:</strong> painel no topo da lista com colaboradores que têm cursos concluídos sem certificado, com link direto para a solicitação.</li>
+      <li>O detalhe registra todas as <strong>assinaturas</strong> (nome, papel, data/hora) e o <strong>log completo</strong> de movimentações.</li>
+      <li>Cada aprovação exige assinatura — assinatura própria do sistema, sem certificado externo (botão “Aprovar e assinar”).</li>
+    </ul>
+
+    <!-- 6 -->
+    <h2 style="font-size:16px;font-weight:700;color:#1a3b72;border-bottom:1px solid #e4eaf2;padding-bottom:6px;margin:26px 0 12px">6. Conclusão: e-mail e certificado</h2>
+    <ul style="font-size:12.5px;line-height:1.7;color:#33415c;margin:0;padding-left:18px">
+      <li>Quando o <strong>Selog finaliza a inscrição</strong>, pode <strong>enviar e-mail</strong> ao colaborador com todos os dados do curso. Se o curso for <strong>Online</strong>, o e-mail inclui o campo <strong>link do curso</strong>.</li>
+      <li>Após o curso finalizado, o <strong>colaborador pode anexar o certificado em PDF</strong> à solicitação.</li>
+      <li>O certificado anexado pode ser <strong>visualizado</strong> por: o próprio colaborador, o gerente da área, o Gecon e o Selog (mesma visibilidade da solicitação).</li>
+      <li>Uma vez anexado, o certificado <strong>não pode ser excluído</strong> (apenas substituído mediante regra a definir, se necessário).</li>
+    </ul>
+
+    <!-- 7 -->
+    <h2 style="font-size:16px;font-weight:700;color:#1a3b72;border-bottom:1px solid #e4eaf2;padding-bottom:6px;margin:26px 0 12px">7. Orçamento por área</h2>
+    <ul style="font-size:12.5px;line-height:1.7;color:#33415c;margin:0;padding-left:18px">
+      <li>Há <strong>dois blocos de orçamento distintos e independentes</strong>:</li>
+      <li style="list-style:none;margin:6px 0;padding:0">
+        <div style="background:#f5f8fd;border:1px solid #dce4ef;border-radius:8px;padding:10px 14px;margin-bottom:8px"><strong style="color:#1a3b72">Bloco Departamental — R$ 156.250,00</strong><br>Dotação distribuída <strong>por gerência</strong> (cada gerência tem o seu valor; setores consomem o da gerência-mãe). É o orçamento que o Gerente acompanha na sua área.</div>
+        <div style="background:#fdf9f0;border:1px solid #e7d6a8;border-radius:8px;padding:10px 14px"><strong style="color:#7a5800">Bloco Institucional — R$ 285.000,00</strong><br>Verba <strong>à parte</strong>, não vinculada ao orçamento das gerências. Destina-se a cursos de interesse institucional — quando a <strong>empresa indica</strong> funcionários, ou capacitações para <strong>diretores</strong> e similares. Solicitações desse bloco são abertas por <strong>Gecon/Selog</strong> (campo “Bloco do PAC = Institucional”).</div>
+      </li>
+      <li>Cada gerência tem orçamento previsto anual; o <strong>custo realizado</strong> soma os valores das solicitações com inscrição realizada.</li>
+      <li><strong>Comprometido:</strong> soma dos valores das solicitações <em>em andamento</em> que <strong>já foram aprovadas pelo Gecon</strong> (pedidos pendentes de gerente ou Gecon NÃO entram no comprometido). O <strong>saldo projetado</strong> = previsto − realizado − comprometido.</li>
+      <li><strong>Gerente</strong> vê o orçamento apenas da sua área (só bloco Departamental). <strong>Analista não vê orçamento.</strong></li>
+      <li><strong>Gecon/Selog</strong> veem os <strong>dois blocos separados</strong> (Departamental e Institucional) — os valores <strong>nunca são somados/unidos</strong>. Cada bloco tem seus próprios indicadores e gráficos.</li>
+      <li><strong>Gráficos:</strong> rosca de utilização (realizado · comprometido · livre) por bloco, barras por curso/colaborador, ranking de áreas e barras por diretoria (Departamental); rosca e lista de cursos (Institucional).</li>
+    </ul>
+
+    <!-- 7b -->
+    <h2 style="font-size:16px;font-weight:700;color:#1a3b72;border-bottom:1px solid #e4eaf2;padding-bottom:6px;margin:26px 0 12px">7.1. Página inicial e cursos institucionais</h2>
+    <ul style="font-size:12.5px;line-height:1.7;color:#33415c;margin:0;padding-left:18px">
+      <li>A <strong>página Início</strong> (visível a todos) exibe os <strong>cursos institucionais ofertados</strong> pela Aurora. O colaborador clica em <strong>“Tenho interesse”</strong> e a inscrição segue o fluxo de aprovação (bloco Institucional, dados do curso pré-preenchidos).</li>
+      <li><strong>Selog e Gecon</strong> podem <strong>lançar um curso institucional</strong> (botão no Início), informando dados do curso, link e a <strong>permissão de visualização</strong>.</li>
+      <li>Permissões de visualização do curso: <strong>Todos da Aurora</strong>; <strong>Gerência específica</strong> (a gerência escolhida e seus colaboradores); ou <strong>Apenas gerências</strong> (somente os gestores).</li>
+      <li>Cada curso institucional registra <strong>data de publicação</strong> e <strong>período de inscrição (início e fim)</strong>, exibidos no card do Início.</li>
+      <li><strong>Divulgação:</strong> o lançamento aceita <strong>link</strong> (URL) <em>ou</em> <strong>documento PDF</strong> de divulgação. O documento anexado <strong>não pode ser excluído</strong>.</li>
+    </ul>
+
+    <!-- 7.2 -->
+    <h2 style="font-size:16px;font-weight:700;color:#1a3b72;border-bottom:1px solid #e4eaf2;padding-bottom:6px;margin:26px 0 12px">7.2. Divulgação do curso (link ou documento)</h2>
+    <ul style="font-size:12.5px;line-height:1.7;color:#33415c;margin:0;padding-left:18px">
+      <li>No formulário, a divulgação é <strong>obrigatória</strong> e tem dois modos: <strong>Link</strong> (cola a URL de inscrição) ou <strong>Documento</strong> (anexa um PDF de divulgação).</li>
+      <li>Serve para que gerente, Gecon e Selog saibam <strong>qual curso é</strong> e <strong>onde fazer a inscrição</strong>.</li>
+      <li>O <strong>documento anexado não pode ser excluído</strong> (somente substituído mediante regra a definir).</li>
+      <li>Quando a divulgação é um <strong>documento PDF</strong>, ele fica <strong>visível a todos no processo de assinatura</strong> (colaborador, gerente, Gecon e Selog) — botão “Ver documento de divulgação” no detalhe, igual ao certificado.</li>
+    </ul>
+
+    <!-- 7.3 -->
+    <h2 style="font-size:16px;font-weight:700;color:#1a3b72;border-bottom:1px solid #e4eaf2;padding-bottom:6px;margin:26px 0 12px">7.3. Notificações</h2>
+    <ul style="font-size:12.5px;line-height:1.7;color:#33415c;margin:0;padding-left:18px">
+      <li>Sino no topo com contador de não lidas; abrir o painel marca como lidas.</li>
+      <li>Notificação de cert pendente: <strong>Analista</strong> vê apenas "Abrir solicitação"; <strong>Gerente e Selog</strong> veem também "✉ Enviar lembrete por e-mail".</li>
+      <li><strong>Curso institucional aberto:</strong> notifica os usuários que têm permissão de ver a oferta.</li>
+      <li><strong>Nova solicitação para aprovar:</strong> quando um pedido chega para a etapa de alguém, o responsável (gerente da área, Gecon ou Selog) é notificado.</li>
+      <li><strong>Solicitação concluída:</strong> notifica o <strong>colaborador</strong> quando o Selog finaliza a inscrição.</li>
+    </ul>
+
+    <!-- 7.4 -->
+    <h2 style="font-size:16px;font-weight:700;color:#1a3b72;border-bottom:1px solid #e4eaf2;padding-bottom:6px;margin:26px 0 12px">7.4. Passagem, diária e transporte (viagens)</h2>
+    <ul style="font-size:12.5px;line-height:1.7;color:#33415c;margin:0;padding-left:18px">
+      <li>Quando o curso é <strong>fora de Brasília</strong> (campo Cidade no formulário, modalidade presencial), há custos de deslocamento.</li>
+      <li>Apenas o <strong>Selog</strong> informa os valores de <strong>passagem, diária e transporte</strong> (é quem realiza inscrição e compra). O <strong>Gecon</strong> também pode visualizar.</li>
+      <li>No Orçamento (Gecon/Selog) há um <strong>gráfico de passagem/diária/transporte</strong>, com opção de <strong>unir</strong> os três valores, e a lista por colaborador.</li>
+      <li>O Orçamento também mostra a <strong>contagem de solicitações</strong> em andamento, concluídas e recusadas.</li>
+    </ul>
+
+    <!-- 7.5 -->
+    <h2 style="font-size:16px;font-weight:700;color:#1a3b72;border-bottom:1px solid #e4eaf2;padding-bottom:6px;margin:26px 0 12px">7.5. Relatórios do funcionário</h2>
+    <ul style="font-size:12.5px;line-height:1.7;color:#33415c;margin:0;padding-left:18px">
+      <li>Visão por <strong>funcionário</strong> com filtros de <strong>mês</strong> e <strong>ano</strong> (analista vê só a si; gerente vê a sua área; Gecon/Selog veem todos).</li>
+      <li>Indicadores: <strong>nº de cursos</strong> (total/concluídos/em andamento/recusados), <strong>valor gasto</strong> com cursos e <strong>gasto total</strong> (com viagens).</li>
+      <li>Gráficos: <strong>cursos por mês</strong> e <strong>composição do gasto</strong> (curso, passagem, diária, transporte). Lista de cursos do funcionário com acesso ao detalhe.</li>
+      <li><strong>Certificados:</strong> seção com cursos concluídos sem certificado (alerta em vermelho) e cursos com certificado disponível para download (seleção individual ou todos). Visível para todos os papéis.</li>
+    </ul>
+
+    <!-- 7.6 -->
+    <h2 style="font-size:16px;font-weight:700;color:#1a3b72;border-bottom:1px solid #e4eaf2;padding-bottom:6px;margin:26px 0 12px">7.6. Navegação</h2>
+    <ul style="font-size:12.5px;line-height:1.7;color:#33415c;margin:0;padding-left:18px">
+      <li>Menu lateral: Início, lista de solicitações, Nova Solicitação, Aprovações, Orçamento, Relatórios.</li>
+      <li>O botão de atalho <strong>“Nova solicitação”</strong> no topo aparece apenas no <strong>Início</strong> e na <strong>lista de solicitações</strong> (não nas telas de Nova Solicitação, Aprovações, Orçamento e Relatórios).</li>
+      <li>O <strong>Orçamento do gerente</strong> ocupa a tela inteira (mesmo porte da visão Gecon/Selog), com a contagem de solicitações da área por situação.</li>
+    </ul>
+
+    <!-- 7.7 -->
+    <h2 style="font-size:16px;font-weight:700;color:#1a3b72;border-bottom:1px solid #e4eaf2;padding-bottom:6px;margin:26px 0 12px">7.7. Atualizações recentes</h2>
+    <ul style="font-size:12.5px;line-height:1.7;color:#33415c;margin:0;padding-left:18px">
+      <li><strong>Controle de saldo na aprovação:</strong> ao aprovar um pedido cujo valor estoura o orçamento da área/bloco no ano do curso, o sistema alerta ("excede o saldo disponível") e exige um <strong>segundo clique para confirmar</strong>. A fila de Aprovações marca esses pedidos com selo ⚠ e o log registra "Aprovado excedendo o saldo disponível".</li>
+      <li><strong>Filtro por ano de apuração:</strong> toda a aba Orçamento (realizado, comprometido, saldo, viagens, histórico, contagens) segue o ano selecionado. Anos sem inclusão ficam zerados; a dotação anual é aberta a qualquer momento, mas alterações posteriores só em janeiro do respectivo ano.</li>
+      <li><strong>Histórico de movimentações:</strong> tabela com data/hora, usuário, tipo, setor de <strong>origem</strong> e <strong>destino</strong> e valor, com <strong>filtro por diretoria</strong>, respeitando o ano.</li>
+      <li><strong>Cursos institucionais expirados/cancelados</strong> deixam de aparecer para colaboradores/gerentes/diretoria — visíveis apenas para Gecon/Selog (administradores).</li>
+      <li><strong>Nome do sistema:</strong> “Gestão de Capacitação” (uso plurianual — sem ano fixo no cabeçalho).</li>
+      <li><strong>Perfil Diretoria:</strong> vê e aprova apenas as solicitações dos <strong>gerentes</strong> da sua diretoria. Fluxo do gerente: Solicitação → <strong>Diretoria</strong> → Gecon → Selog. Orçamento e Relatórios da Diretoria limitados à própria diretoria (só gerências; sem bloco institucional nem administração orçamentária).</li>
+      <li><strong>Administração orçamentária (Gecon/Selog):</strong> filtro de <strong>ano de apuração</strong> (página toda); <strong>Incluir dotação anual</strong> por bloco (Departamental por gerência / Institucional único) e <strong>Remanejar</strong> entre gerências — ambos com <strong>motivo obrigatório</strong> e validação de saldo. Selo ▲ recebido / ▼ cedido nas gerências remanejadas.</li>
+      <li><strong>Histórico de movimentações:</strong> extrato em tabela no fim da aba Orçamento (todos os anos) com data/hora, usuário, tipo (Inclusão/Remanejamento), origem→destino, valor e motivo. Ao incluir uma dotação, abre um <strong>pop-up de extrato</strong> do alvo no ano.</li>
+      <li><strong>Passagem/diária/transporte:</strong> agrupados por <strong>setor</strong>; bloco Institucional também por setor.</li>
+      <li><strong>Catálogo de cursos:</strong> Gecon/Selog podem <strong>editar</strong> (lápis) e <strong>apagar</strong> (lixeira) cursos base e cadastrados; alimenta o dropdown Curso/Tema.</li>
+      <li><strong>Comprovação de participação:</strong> quando “Certificado: Não se aplica”, o colaborador anexa uma <strong>comprovação (PDF) obrigatória</strong>. Botão de inclusão disponível imediatamente após a conclusão; o <strong>lembrete</strong> passa a alertar 30 dias após o término.</li>
+      <li><strong>Certificados por período (Gecon/Selog):</strong> em Relatórios, sem funcionário selecionado, lista todos os certificados por mês/ano com <strong>download em lote</strong> e os concluídos sem certificado. Botão “Certificados por período (todos)” retorna da visão individual.</li>
+      <li><strong>Valor do curso obrigatório</strong> na solicitação; checkbox <strong>Curso gratuito</strong> desabilita e dispensa o valor.</li>
+      <li><strong>Nova Solicitação</strong> apenas pelo botão no topo (Início e Lista) — removido do menu lateral.</li>
+    </ul>
+
+    <!-- 8 -->
+    <h2 style="font-size:16px;font-weight:700;color:#1a3b72;border-bottom:1px solid #e4eaf2;padding-bottom:6px;margin:26px 0 12px">8. Modelo de dados (sugestão)</h2>
+    <table style="width:100%;border-collapse:collapse;font-size:11.5px">
+      <thead><tr style="background:#f3f6fb;color:#5a6e9a"><th style="text-align:left;padding:7px 10px;font-weight:700;border-bottom:1px solid #e4eaf2">Entidade</th><th style="text-align:left;padding:7px 10px;font-weight:700;border-bottom:1px solid #e4eaf2">Campos principais</th></tr></thead>
+      <tbody>
+        <tr style="border-bottom:1px solid #eef1f7"><td style="padding:7px 10px;font-weight:600;color:#1a3b72;vertical-align:top">Solicitacao</td><td style="padding:7px 10px;color:#33415c;line-height:1.6">id, curso, colaborador, solicitante, budgetArea (gerência), route[] (etapas conforme o papel de quem solicita), done (etapas concluídas), recusado, tipoAcao, modalidade (Online/Presencial), linkDivulgacao (obrigatório), instituicao, cnpj (validado), formatoLocal, cargaHoraria, dataInicio, dataFim, horario, valorPrevisto, certDecl (Sim/Não se aplica), blocoPac (Departamental/Institucional), relevancia, certificado, emailEnviado, linkTipo (link|documento), linkDoc, cidade, foraBrasilia, viagem {passagem, diaria, transporte}, motivoRecusa (opcional, registrado no log)</td></tr>
+        <tr style="border-bottom:1px solid #eef1f7"><td style="padding:7px 10px;font-weight:600;color:#1a3b72;vertical-align:top">Assinatura</td><td style="padding:7px 10px;color:#33415c;line-height:1.6">id, solicitacaoId, etapa (Solicitação/Gerente/Gecon/Selog), nome, papel, dataHora</td></tr>
+        <tr style="border-bottom:1px solid #eef1f7"><td style="padding:7px 10px;font-weight:600;color:#1a3b72;vertical-align:top">Log</td><td style="padding:7px 10px;color:#33415c;line-height:1.6">id, solicitacaoId, dataHora, autor, papel, acao</td></tr>
+        <tr style="border-bottom:1px solid #eef1f7"><td style="padding:7px 10px;font-weight:600;color:#1a3b72;vertical-align:top">Colaborador</td><td style="padding:7px 10px;color:#33415c;line-height:1.6">matricula, nome, email, cargo, area, diretoria, gestor, papel</td></tr>
+        <tr style="border-bottom:1px solid #eef1f7"><td style="padding:7px 10px;font-weight:600;color:#1a3b72;vertical-align:top">Area</td><td style="padding:7px 10px;color:#33415c;line-height:1.6">sigla, nome, diretoria, gerente, orcamentoPrevisto, listaCursos[] — setores apontam para a gerência-mãe (parent) e herdam orçamento e gerente</td></tr>
+        <tr style="border-bottom:1px solid #eef1f7"><td style="padding:7px 10px;font-weight:600;color:#1a3b72;vertical-align:top">CursoInstitucional (Oferta)</td><td style="padding:7px 10px;color:#33415c;line-height:1.6">id, nome, descricao, instituicao, modalidade, cargaHoraria, dataInicio, dataFim, valor, link, visibilidade {tipo: todos | gerencia | gerencias, gerencia?}, lancadoPor, dataHora, dataPublicacao, inscrInicio, inscrFim, linkTipo (link|documento), linkDoc</td></tr>
+        <tr style="border-bottom:1px solid #eef1f7"><td style="padding:7px 10px;font-weight:600;color:#1a3b72;vertical-align:top">Notificacao</td><td style="padding:7px 10px;color:#33415c;line-height:1.6">id, tipo (oferta|solicitacao|conclusao), titulo, texto, dataHora, forNome? (destinatário), forRole? (gecon|selog para o próximo aprovador), visibilidade? (audiência da oferta), readBy[]</td></tr>
+      </tbody>
+    </table>
+
+    <!-- 9 -->
+    <h2 style="font-size:16px;font-weight:700;color:#1a3b72;border-bottom:1px solid #e4eaf2;padding-bottom:6px;margin:26px 0 12px">9. Pendências e pontos a confirmar</h2>
+    <ul style="font-size:12.5px;line-height:1.75;color:#33415c;margin:0;padding-left:18px">
+      <li><strong>Listas de cursos por área:</strong> todas as gerências já têm lista cadastrada (setores compartilham a lista da gerência-mãe). Revisar/atualizar quando houver novos cursos.</li>
+      <li><strong>Gerente de cada área:</strong> definir oficialmente quem aprova por gerência (setores herdam o gerente da gerência-mãe).</li>
+      <li><strong>Valores de orçamento:</strong> valores ilustrativos 2026 — departamental R$ 156.250,00 (por gerência) e institucional R$ 285.000,00 (verba à parte). Manter atualizado a cada exercício.</li>
+      <li><strong>Integração:</strong> login/usuário via SSO da Intranet; persistência em banco (protótipo usa armazenamento local do navegador apenas para demonstração).</li>
+      <li><strong>E-mail:</strong> integrar com o serviço de e-mail corporativo (o protótipo apenas simula o envio).</li>
+    </ul>
+
+    <div style="margin-top:36px;padding-top:14px;border-top:1px solid #e4eaf2;font-size:11px;color:#aab4c8;display:flex;justify-content:space-between"><span>Aurora · Fundação Aurora de Previdência Privada · PAC 2026</span><span>Documentação funcional — protótipo</span></div>
+
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  renderVals(){
+    return {
+      doPrint:()=>window.print(),
+      roles:[
+        {papel:'Analista',ve:'Apenas as próprias',solicita:'Apenas para si',orc:'Não vê',aprova:'—'},
+        {papel:'Gerente',ve:'Da sua área',solicita:'Colaboradores da sua área (e si)',orc:'Apenas da sua área',aprova:'Etapa Gerente'},
+        {papel:'Gecon',ve:'Todas (empresa)',solicita:'Qualquer colaborador',orc:'Todas as áreas',aprova:'Etapa Gecon'},
+        {papel:'Selog',ve:'Todas (empresa)',solicita:'Qualquer colaborador',orc:'Todas as áreas',aprova:'Inscrição (Selog)'}
+      ],
+      flow:[
+        {titulo:'1. Solicitação',quem:'Colaborador / solicitante',acao:'Cria e assina o pedido',bg:'#1a3b72'},
+        {titulo:'2. Gerente',quem:'Gerente da área',acao:'Analisa, aprova e assina',bg:'#26508f'},
+        {titulo:'3. Gecon',quem:'Gerência de Contab. e Logística',acao:'Analisa, aprova e assina',bg:'#3367a8'},
+        {titulo:'4. Selog',quem:'Setor de Logística',acao:'Realiza a inscrição e assina',bg:'#1f7a4d'}
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>
